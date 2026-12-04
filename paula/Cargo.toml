@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 build = "build.rs"
 description = "Headless API, CLI player and TUI over the unmodified pt2-clone (ProTracker 2.3D) engine"
-license = "BSD-3-Clause"
+license = "MIT AND BSD-3-Clause"
 publish = false
 
 [lib]

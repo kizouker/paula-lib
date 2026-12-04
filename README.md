@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.svg" alt="protracker2-agent-assist" width="100%">
+  <img src="docs/assets/banner.svg" alt="paula" width="100%">
 </p>
 
 <p align="center">
@@ -9,7 +9,10 @@
   <img alt="Rust" src="https://img.shields.io/badge/Rust-wasm-ffb02e?style=for-the-badge&labelColor=0b0f1a">
 </p>
 
-An agent-assisted ProTracker 2-style tracker, built on an open-source ProTracker 2 replayer (see [Credits](#credits-and-licence)). You describe a beat, a bassline or a harmonic twist in plain language, and the agent writes editable tracker patterns back into the grid.
+**paula** brings the Amiga's Paula sound chip back to life: a Rust player and composer for ProTracker
+4-channel MOD songs, with an AI agent that writes editable tracker patterns from plain language. You
+describe a style, a beat or a bassline; paula writes the notes into the grid, and you hear them exactly
+as an Amiga would play them: 8-bit, 4 channels.
 
 Built for the **Kiroween** hackathon (Resurrection track) with Kiro CLI and Kiro Crew.
 
@@ -17,18 +20,49 @@ Built for the **Kiroween** hackathon (Resurrection track) with Kiro CLI and Kiro
 
 ![paula-tui playing a 4-channel MOD, with Diesel dancing in the corner](docs/assets/screenshots/paula-tui.png)
 
-**Try it** (Linux x86_64 or macOS Apple silicon):
+## The song
+
+[`songs/zouk-love-8-bits-was-enough/`](songs/zouk-love-8-bits-was-enough/): a Brazilian zouk song in
+B-flat minor at 80 BPM, made with paula. Drums and bass come from a paula style file, the clap pattern
+was played on an Ableton Push 2, and the vocal is sung by the author and stored as 8-bit samples on
+channel 4. Listen to [`zouk-love.m4a`](songs/zouk-love-8-bits-was-enough/zouk-love.m4a), or open
+`zouk-love.mod` in paula-gui. The folder README tells how it was made.
+
+## What is in it
+
+| Program | What it does |
+|---|---|
+| `paula-gui` | Graphical player and studio (egui): tracker view, channels, spectrum, circle of fifths, groove grid, ask the agent |
+| `paula-tui` | Terminal player with the Diesel cat |
+| `paula-play` | Command line: play or render a MOD to WAV, compose from text, build a song from a style file |
+| `paula-lint` | Checks a style file (`*.paula.toml`): key, chords, registers, grooves |
+| `paula-mcp` | Model Context Protocol server, so an agent can load, play and edit songs |
+
+A **style file** (`*.paula.toml`) describes a music style: tempo, key, chord progression and one role
+per channel (kick, clap, bass, keys) with its groove, timing and sidechain duck. Examples are in
+[`paula/examples/`](paula/examples/), the schema in [`paula/schema/`](paula/schema/).
+
+## Build and run
+
+You need Rust, `pkg-config` and the SDL2 headers (headers only, libSDL2 is not linked):
+
+- macOS: `brew install sdl2 pkg-config`
+- Debian/Ubuntu: `sudo apt install libsdl2-dev libasound2-dev pkg-config`
+
+```sh
+cargo run --release --locked --manifest-path paula-gui/Cargo.toml -- songs/zouk-love-8-bits-was-enough/zouk-love.mod
+cargo run --release --locked --manifest-path paula/Cargo.toml --bin paula-tui -- path/to/song.mod
+```
+
+Prebuilt `paula-tui` for Linux x86_64 or macOS Apple silicon:
 
 ```sh
 curl -fsSL https://github.com/kizouker/paula-lib/releases/latest/download/install.sh | sh
-paula-tui path/to/song.mod
 ```
 
-More in [paula/README.md](paula/README.md).
+More in [`paula/README.md`](paula/README.md).
 
-## paula-mcp
-
-Build and run the stdio Model Context Protocol server:
+### paula-mcp
 
 ```sh
 cargo build --release --locked --manifest-path paula-mcp/Cargo.toml
@@ -51,12 +85,8 @@ Example MCP client configuration (run the server from the repository root):
 <img src="docs/assets/readme/h-goals.svg" alt="Goals" width="100%">
 
 - **Creative co-pilot, not a jukebox.** The agent produces pattern data you can edit, never flat audio renders or copies of existing songs.
-- **Clean core library (`libpt2`).** The `pt2-clone` audio, replayer and module I/O sit behind a small library boundary, wrapped from Rust, so upstream fixes stay easy to pull.
-- **Own starter sample kit.** A small 8-bit kit (kick, snare, hi-hat, bass, piano) recorded by the author, so pattern generation works out of the box.
-
-<img src="docs/assets/readme/h-status.svg" alt="Status" width="100%">
-
-<img src="docs/assets/readme/status.svg" alt="Status: tracker builds on macOS (done); requirements reviewed; headless engine POC works locally, not merged; starter kit has kick and bass, snare, hi-hat and piano missing" width="100%">
+- **The real chip sound.** The ProTracker 2 engine from pt2-clone is compiled as-is and driven from Rust, so what you hear is what an Amiga plays.
+- **Own sounds.** Kits are built from the author's own recordings and free sample libraries, converted to 8-bit with dither.
 
 <img src="docs/assets/readme/h-conversion.svg" alt="8-bit sample conversion" width="100%">
 
@@ -75,30 +105,34 @@ ProTracker plays 8-bit mono samples, and 8363 Hz is the rate that plays back at 
 
 What is lost: everything above about 4 kHz, some attack sharpness, and the noise floor. Kick and bass keep most of their character because their energy sits below 1 kHz.
 
-The full derivation, with formulas and figures, is on the [sample conversion page](https://kizouker.github.io/protracker2-agent-assist/sample-conversion/). Sources: [`docs/sample-conversion/`](docs/sample-conversion/).
+The full derivation, with formulas and figures, is on the [sample conversion page](https://kizouker.github.io/paula-lib/sample-conversion/). Sources: [`docs/sample-conversion/`](docs/sample-conversion/).
 
 <img src="docs/assets/readme/h-layout.svg" alt="Repository layout" width="100%">
 
 | Path | Contents |
 |---|---|
-| `src/` | Upstream `pt2-clone` source (kept unmodified) |
-| `docs/` | Vision, requirements and the project website |
-| `docs/sample-conversion/` | 8-bit conversion explained, with the script that renders the figures |
-| `assets/starter-kit/` | Starter samples and their provenance |
-| `docs/upstream/pt2-clone-README.md` | The original `pt2-clone` README: releases, keybindings, compiling |
+| `paula/` | The engine crate (Rust over the C engine), `paula-tui`, `paula-play`, `paula-lint`, style files and schema |
+| `paula-gui/` | The graphical player and studio |
+| `paula-mcp/` | The MCP server |
+| `crates/` | `pt2-dsp` (8-bit conversion math, also compiled to WebAssembly) and `pt2-viz` |
+| `songs/` | Songs made with paula, with how they were made |
+| `src/` | The ProTracker 2 engine from `pt2-clone`, kept unmodified |
+| `pt_pal_editor/` | The palette editor from `pt2-clone` |
+| `assets/starter-kit/` | The author's own starter samples and their provenance |
+| `docs/` | Vision, requirements, process and the project website |
 
 <img src="docs/assets/readme/h-specs.svg" alt="Planning and specs" width="100%">
 
 - [Vision](docs/vision.md)
 - [Non-functional requirements](docs/non-functional-requirements.md)
 - [UX requirements](docs/ux-requirements.md)
-- [To-do list](docs/todo.md)
-
-<img src="docs/assets/readme/h-building.svg" alt="Building" width="100%">
-
-Building the tracker is unchanged from upstream. See [`HOW-TO-COMPILE.txt`](HOW-TO-COMPILE.txt) and the [original README](docs/upstream/pt2-clone-README.md).
+- Requirements are GitHub issues labelled [`req`](https://github.com/kizouker/paula-lib/issues?q=label%3Areq)
 
 <a id="credits-and-licence"></a>
 <img src="docs/assets/readme/h-credits.svg" alt="Credits and licence" width="100%">
 
-ProTracker 2 clone by Olav "8bitbubsy" Sørensen: [`8bitbubsy/pt2-clone`](https://github.com/8bitbubsy/pt2-clone). See [`LICENSE`](LICENSE) and [`LICENSES.txt`](LICENSES.txt). The starter samples are the author's own recordings; see [`assets/starter-kit/PROVENANCE.md`](assets/starter-kit/PROVENANCE.md).
+paula is MIT licensed, © 2026 Rickard Åberg (see [`LICENSE`](LICENSE)). It is built on the ProTracker 2
+clone by Olav "8bitbubsy" Sørensen, [`8bitbubsy/pt2-clone`](https://github.com/8bitbubsy/pt2-clone): the
+engine in `src/` keeps its own BSD-3-Clause licence ([`src/LICENSE.txt`](src/LICENSE.txt)). All
+third-party licences are listed in [`LICENSES.txt`](LICENSES.txt). Sound credits are in
+[`assets/starter-kit/PROVENANCE.md`](assets/starter-kit/PROVENANCE.md) and in each song's README.
