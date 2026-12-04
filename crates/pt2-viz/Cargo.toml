@@ -3,7 +3,7 @@ name = "pt2-viz"
 version = "0.1.0"
 edition = "2024"
 description = "three-d (Rust) version of the 8-bit conversion simulations, using pt2-dsp"
-license = "BSD-3-Clause"
+license = "MIT"
 publish = false
 
 [dependencies]

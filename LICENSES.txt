@@ -1,7 +1,22 @@
-This project uses the following licenses:
+Licences in this repository
 
-Source code (BSD 3-clause):
-src\LICENSE.txt
+paula (own code: paula/, paula-gui/, paula-mcp/, crates/, docs/, songs/ scripts)
+  MIT, (c) 2026 Rickard Åberg ............................ LICENSE
 
-miniflac: "src\smploaders\miniflac license.txt"
-SDL2: vs2019_project\pt2-clone\sdl\LICENSE.txt
+Third-party code, each under its own licence:
+  ProTracker 2 engine, src/ (pt2-clone by Olav Sørensen,
+    https://github.com/8bitbubsy/pt2-clone), compiled into paula
+    by paula/build.rs and paula/c_src/bridge.c
+    BSD-3-Clause, (c) 2010-2026 Olav Sørensen .............. src/LICENSE.txt
+  miniflac, src/smploaders/
+    BSD-0-Clause ......................................... src/smploaders/miniflac license.txt
+  pt_pal_editor/ (palette editor from pt2-clone)
+    BSD-3-Clause, (c) Olav Sørensen ....................... src/LICENSE.txt
+  tinyfiledialogs, pt_pal_editor/src/tinyfiledialogs/
+    zlib ................................................. pt_pal_editor/src/tinyfiledialogs/license.txt
+  SDL2 (linked at build time, bundled only in pt_pal_editor/release/)
+    zlib ................................................. https://www.libsdl.org/license.php
+
+Sounds:
+  assets/starter-kit/ ........................................ assets/starter-kit/PROVENANCE.md
+  songs/zouk-love-8-bits-was-enough/ ......................... songs/zouk-love-8-bits-was-enough/README.md
