@@ -2,7 +2,7 @@
 # Channels 1-3: kick, clap, bass. Channel 4 is left empty here: add_voice.py puts Rickard's vocal there
 # as long samples (one per 4 bars), and mutes the bass in the first 4 bars.
 # Kit (making-of/kit.mod): 1 kick synth tight (sub + body), 2 side stick (unused), 3 clap (own),
-#   4 bass 2 (thump + suck, A1), 5 Rhodes chord (unused: no free channel).
+#   4 pad: FreePats New Age minor chord (CC0), one per bar, ducked by the kick; 5 Rhodes chord (unused).
 # Form follows the vocal take: intro 12 (kick + clap, + bass, + "bum bum" voice), then the take
 # (intro, verse, chorus, verse, chorus, intro, verse, chorus, verse), then an instrumental outro.
 
@@ -30,12 +30,13 @@ channel = 2
 sample = 3
 groove = "xx.x...x........"
 
-[role.bass]
+[role.pad]
 channel = 3
 sample = 4
-register = "C-1..G-2"
+register = "C-2..B-2"
 rule = "root"
-groove = "x.....x.x......."
+groove = "x..............."
+duck = "kick"
 
 [song]
 form = "intro 12, intro 4, verse 8, chorus 8, verse 8, chorus 8, intro 4, verse 8, chorus 8, verse 4, outro 4"
