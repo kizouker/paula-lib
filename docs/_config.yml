@@ -1,5 +1,5 @@
-title: protracker2-agent-assist
-description: An agent-assisted ProTracker 2-style tracker
+title: paula
+description: "The Amiga sound chip as a Frankenstein: a 1987 ProTracker engine, Rust, an LLM and an Ableton Push 2"
 # Own layout in _layouts/default.html with the glow theme (assets/glow/). No external theme.
 markdown: kramdown
 kramdown:
