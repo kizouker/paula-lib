@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" role="img" aria-label="protracker2-agent-assist">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="240" viewBox="0 0 900 240" role="img" aria-label="paula">
   <defs>
     <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
       <feGaussianBlur stdDeviation="5" result="b1"/>
@@ -45,9 +45,9 @@
 
   <!-- title -->
   <g font-family="Menlo, Consolas, monospace" text-anchor="middle">
-    <text x="450" y="105" font-size="44" font-weight="700" fill="#00e5ff" filter="url(#glow)">protracker2-agent-assist</text>
-    <text x="450" y="142" font-size="17" fill="#d6e2ff" filter="url(#soft)">describe a beat. get editable tracker patterns.</text>
-    <text x="450" y="168" font-size="13" fill="#ffb02e" filter="url(#soft)">Kiroween 2026 · Resurrection track</text>
+    <text x="450" y="105" font-size="64" font-weight="700" fill="#00e5ff" filter="url(#glow)">paula</text>
+    <text x="450" y="142" font-size="17" fill="#d6e2ff" filter="url(#soft)">describe a style. play the feel. hear it in 8-bit.</text>
+    <text x="450" y="168" font-size="13" fill="#ffb02e" filter="url(#soft)">Kiroween 2026 · Frankenstein track</text>
   </g>
   <rect y="190" width="900" height="50" fill="url(#fade)" rx="14"/>
 </svg>
