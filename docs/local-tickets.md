@@ -330,3 +330,44 @@ song and his Push pads. Running paula-bass next to it played the song twice and 
   note heard in the song, and the roll restarts with play_along's loop.
 
 Label when it becomes an issue: `enhancement`.
+
+## L-15 The bass roll and the new options in the play menu
+
+**Why:** Rickard plays from his Glow menu (`play_menu.py`, archive). He wants to see the bass
+notes in the same program he plays in ("it must be the same program, otherwise it won't sync"),
+and the menu did not pass the new options (`--harmony`, `--device`, `--loop`).
+
+**What:**
+1. play_along.py `--roll notes.json` (the JSON from `bass_scroll.py --export` / paula-bass's
+   cache): the top of the terminal shows the bass roll (dark red coming notes, pink = now, gold
+   playhead), drawn from play_along's own song position, about 20 times a second. Messages
+   (taps, volume) scroll in the part below it.
+2. play_menu.py: new choices for sound output (default, wired headphones, MacBook speakers,
+   Argon Alto with a Bluetooth lag warning), harmony on/off, loop on/off, bass roll on/off.
+
+**Done when (draft):**
+- From the menu, one start gives the song, the Push laid out for its key, and the roll in step.
+- Rickard says the roll is smooth and the notes match what he hears.
+
+Label when it becomes an issue: `enhancement`.
+
+Note L-15 (2026-12-05): done in the archive. `roll.py` (new) draws the roll; play_along
+`--roll` uses it and shifts the roll by the output latency; play_menu has `u` sound output, `h`
+harmony, `l` loop, `b` bass roll (all on by default except output = wired headphones). Tested with
+the Push connected, on BlackHole, the 40-100 s excerpt for 8 s: the roll stopped at 48.0 s, the
+messages scrolled below it, `play_along.pos` was removed at the end.
+
+## L-16 The play menu and play-along in Rust (later)
+
+**Why:** Rickard: "maybe the play menu should be rewritten later in Rust ... or make it in
+paula-tui; we'll see". The Python version (play_menu, play_along, roll.py) works, but Rust is
+faster and would put everything in one program with paula's engine.
+
+**What (to decide with Rickard):** either a new Rust play menu, or a play-along view in
+paula-tui. Either needs Push 2 MIDI in and out (`midir`), a WAV/m4a backing track mixed with the
+pads, the pad sounds (kit samples through the engine, or synths), and the roll from paula-bass.
+
+**Done when (draft):** the same session as today's Python play menu (choose song, output, harmony,
+loop, roll; play on the Push; taps saved) works from the Rust program.
+
+Label when it becomes an issue: `enhancement`.
