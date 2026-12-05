@@ -11,6 +11,7 @@ file is removed.
 | L-3 | Play the zouk song (any song) over and over | play_along done; paula-gui / paula-tui open | `feat/audio-output-device` (local) |
 | L-4 | Show which bass notes a song plays | `.mod` done; audio experimental (below 90 %) | `feat/audio-output-device` (local) |
 | L-6 | Sample my own breath, to breathe along with the music | open (recording first) | - |
+| L-7 | Sample my Roland piano, note by note | open (recording first) | - |
 | L-5 | Pair a kick with a bass and sidechain them live (the zouk "pump"), choose the pair in GUI/TUI | engine works; shape + GUI/TUI open | `feat/audio-output-device` (local) |
 
 ## L-1 Choose the audio output device
@@ -141,5 +142,28 @@ can play them (for example an in-breath on the last step before the chorus).
 - They play on Push 2 pads in play_along and from a style file role in paula.
 - An 8-bit version is checked by ear (breath is mostly noise above 1 kHz, which 8363 Hz cuts:
   try a higher sample rate / note so the breath keeps its air).
+
+Label when it becomes an issue: `enhancement`.
+
+## L-7 Sample my Roland piano
+
+**Why:** Rickard wants his own piano sound in paula and on the Push 2 (chords and melody), from his
+Roland digital piano. This is a new source; the earlier microphone piano recording stays discarded.
+
+**What:** record the Roland straight into the Mac (line out / headphone out to the audio
+interface, or USB audio if the model has it), so there is no room sound and no noise. Record one
+note at a time, held about 3 s, at one velocity (mf), every 3 semitones over the range we use
+(C, Eb, F#, A in octaves 2 to 5), plus a few minor and major chords in B-flat minor. Rickard starts
+each recording himself and checks the peak. Then cut each note, check it is one note (spectrum:
+partials at whole multiples of one fundamental), tune-check it, convert to 8-bit with dither, and
+map it: one sample per 3 semitones so pitch shifting stays small.
+
+**Done when (draft):**
+- Every recorded note is one clean note, in tune within 10 cents, no clipping, Rickard says yes by ear.
+- The piano plays on a Push 2 row in play_along (in key, B-flat minor) and as a keys role in a
+  style file, with the chord samples available for the chord role.
+- 8-bit check by ear: the piano keeps its attack at the chosen sample rate.
+
+Open question for Rickard: which Roland model, and does it have line out or USB audio?
 
 Label when it becomes an issue: `enhancement`.
