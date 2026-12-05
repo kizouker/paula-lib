@@ -9,7 +9,8 @@ file is removed.
 | L-1 | Choose the audio output device (e.g. Argon Alto headphones) | CLI done, GUI menu open | `feat/audio-output-device` (local) |
 | L-2 | Volume works from the Push 2 | open | `feat/audio-output-device` (local) |
 | L-3 | Play the zouk song (any song) over and over | play_along done; paula-gui / paula-tui open | `feat/audio-output-device` (local) |
-| L-4 | Show which bass notes a song plays | open | - |
+| L-4 | Show which bass notes a song plays | `.mod` done; audio experimental (below 90 %) | `feat/audio-output-device` (local) |
+| L-6 | Sample my own breath, to breathe along with the music | open (recording first) | - |
 | L-5 | Pair a kick with a bass and sidechain them live (the zouk "pump"), choose the pair in GUI/TUI | engine works; shape + GUI/TUI open | `feat/audio-output-device` (local) |
 
 ## L-1 Choose the audio output device
@@ -80,10 +81,22 @@ pitch, and shows the notes per beat: a piano roll picture (time across, note nam
 per row of 16 steps) plus a text list (`bar 3 step 1  Bb1  0.40 s`), and the key it fits best.
 For a `.mod` file it can read the notes straight from the bass channel instead.
 
-**Done when (draft):**
-- On `zouk-love.mod` it lists the bass notes that are in the pattern data (exact).
-- On a rendered WAV of the same song it finds the same notes on at least 90 % of the bass hits.
-- The picture marks notes outside the detected key.
+Tool: `tools/bassline.py` (`uv run --with numpy --with matplotlib tools/bassline.py song.mod --channel 3 --png out.png`;
+audio needs `--with librosa --with scipy` and `--bpm`, `--start`).
+
+**Done when:**
+- [x] On `zouk-love.mod` it lists the bass notes that are in the pattern data (exact): 120 notes on
+  channel 3, pad roots A#2 D#2 F-2 one per bar, bass A#1 D#1 F-1 on steps 1, 7, 9 in the choruses.
+- [ ] On a rendered WAV of the same song it finds the same notes on at least 90 % of the bass hits.
+  **Not met yet.** Tried 2026-12-05 on `bass-duck.wav`: pYIN, then HPSS + 200 Hz low-pass +
+  per-step median + sub-octave folding, then bass chroma (CQT). The kick's tail (about 65 Hz) sits
+  under the bass on the same steps, and the sidechain makes the bass quietest exactly when the
+  kick is loudest, so the kick is read as C2/B1. Next ideas: measure only the steps after a hit
+  where the bass still rings and the kick has died; or separate the bass first (Demucs "bass"
+  stem), then track it.
+- [x] The key the notes fit best, plus the runner-up, with a note when a bass line alone cannot
+  tell them apart (here Bb major r = 0.85, Bb minor r = 0.71: three roots fit both).
+- [x] The picture (piano roll) marks notes outside the detected key in pink.
 
 Label when it becomes an issue: `enhancement`.
 
@@ -110,5 +123,23 @@ first in the style file, later by choosing the two instruments in the GUI and TU
 - [ ] `duck_depth` and `duck_release` in the schema and the linter; default = today's behaviour.
 - [ ] The release curve speeds up (larger volume steps per row) and can be heard as a sweep.
 - [ ] GUI and TUI: choose kick + bass, toggle the sidechain, hear it at once.
+
+Label when it becomes an issue: `enhancement`.
+
+## L-6 Sample my own breath
+
+**Why:** Rickard wants to sample his own breathing: breathing along with the music has a special
+feel (in, out, on the beat), like the breath in many zouk and R&B tracks.
+
+**What:** record breaths (in and out, short and long) the same way as the claps (`rec.py`, Rickard
+starts the recording himself and checks the peak), cut them into single breaths, check each one is
+clean, convert to 8-bit with dither, and put them on Push 2 pads and in a kit slot so a style role
+can play them (for example an in-breath on the last step before the chorus).
+
+**Done when (draft):**
+- At least 4 clean breaths (in short, in long, out short, out long), each one breath, no clipping.
+- They play on Push 2 pads in play_along and from a style file role in paula.
+- An 8-bit version is checked by ear (breath is mostly noise above 1 kHz, which 8363 Hz cuts:
+  try a higher sample rate / note so the breath keeps its air).
 
 Label when it becomes an issue: `enhancement`.
