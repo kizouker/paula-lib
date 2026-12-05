@@ -15,6 +15,8 @@ file is removed.
 | L-8 | An electric piano synth for the main theme on Push 2 (replaces one chime-like pad row) | built, waiting for your ear | play_along (paula-archive, local) |
 | L-9 | The test: take a pop song, change its tempo, play a zouk beat to it (a zouk remix) | later | - |
 | L-10 | See the bass notes scroll by in real time while the song plays (terminal) | built, waiting for your eyes | `feat/audio-output-device` (local) |
+| L-11 | Follow the bass of ANY song: separate the bass, track it, scroll it while the song plays, then play along on the Push | `--song` works; Push part open | `feat/audio-output-device` (local) |
+| L-12 | Find the harmony (key + chords) of any song automatically and map it to the Push | in progress | `feat/audio-output-device` (local) |
 | L-5 | Pair a kick with a bass and sidechain them live (the zouk "pump"), choose the pair in GUI/TUI | engine works; shape + GUI/TUI open | `feat/audio-output-device` (local) |
 
 ## L-1 Choose the audio output device
@@ -232,5 +234,54 @@ pauses.
 - The playhead and the sound stay in sync within one 16th step over the whole song.
 - The current note shown matches the pattern data of a `.mod` at every bass hit.
 - Redraws without flicker at about 20 frames per second in a normal terminal window.
+
+Label when it becomes an issue: `enhancement`.
+
+## L-11 Follow the bass of any song
+
+**Why:** Rickard wants to learn and play the bass line of any song (not only Multiverso): see which
+bass note sounds right now while the song plays, and play along on the Push 2. On 2026-12-05 his
+Multiverso take hit the bass note on 48 % of the taps; the rest were chord notes (fifths, thirds),
+because he could not see the bass line.
+
+**What:**
+1. `tools/bass_scroll.py --song any.wav|.m4a|.mp3`: on the first run Demucs separates the bass
+   (`--two-stems bass`) into a cache folder next to the song (`.paula-stems/`), so later runs start
+   at once.
+2. The bass notes come from the stem (`bassline.audio_notes`, cleaned: no glides, one octave);
+   the tempo is estimated unless `--bpm` is given.
+3. The full song plays while the bass roll scrolls (L-10), on the chosen output (`--device`).
+4. Next step: the same roll inside play_along, so the Push 2 bass row can be played against it,
+   and a score: how many taps hit the sounding bass note.
+
+**Done when (draft):**
+- Works on at least 3 different songs Rickard picks, first run under 1 minute for a 3-minute song.
+- The roll follows the song within one 16th step.
+- The songs and stems stay local (never committed).
+
+Label when it becomes an issue: `enhancement`.
+
+Note L-11 (2026-12-05): `--song` works end to end (Demucs once, cached; m4a/mp3 converted with
+ffmpeg; full song plays while the roll scrolls). Where a song has no bass (our own song, bars 1-24:
+pad only), the bass stem holds the kick's tail and the roll shows it as C2/B1. Next: hide notes
+whose pitch falls during the note (a kick sweeps down, a bass note does not).
+
+## L-12 Harmony of any song, mapped to the Push automatically
+
+**Why:** to play along with any song without working out its key and chords by ear first: paula
+finds them and lays them out on the Push 2.
+
+**What:**
+1. `tools/harmony.py song`: chroma of the tonal part (HPSS), the key (Krumhansl profiles), and one
+   chord per bar (or half bar) by matching the 24 major / minor triads, smoothed; prints the key,
+   the chord per bar and the most common progression, and writes `<song>.harmony.json`.
+2. play_along `--harmony <song>.harmony.json`: the bass rows use that key's scale (Scale mode),
+   and a chord row gets the song's chords in order of first appearance (FM electric piano chords,
+   L-8), so the Push is laid out for that song at once.
+
+**Done when (draft):**
+- On Multiverso (reference, local) it finds B-flat minor and the progression Bbm - Gb - Ebm - F.
+- On 2 other songs Rickard picks, he says the chords on the Push fit by ear.
+- The JSON is small and readable: key, tempo, chords per bar, top progression.
 
 Label when it becomes an issue: `enhancement`.

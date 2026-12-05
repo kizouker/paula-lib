@@ -3,6 +3,8 @@
 
   uv run --with numpy --with sounddevice --with soundfile tools/bass_scroll.py songs/zouk-love-8-bits-was-enough/zouk-love.mod --channel 3
   uv run --with numpy --with sounddevice --with soundfile --with librosa --with scipy tools/bass_scroll.py bass.wav --bpm 80 --play song.wav
+  uv run --with numpy --with sounddevice --with soundfile --with librosa --with scipy tools/bass_scroll.py --song any-song.m4a [--bpm 96]
+      (any song: Demucs separates its bass once, cached in .paula-stems/ next to the song)
 
 The roll: one row per note that occurs (low at the bottom), one column per 16th step, the playhead
 fixed in the middle (past to the left, coming notes to the right), | = bar line. The note sounding
@@ -44,7 +46,9 @@ def render_mod(path):
 
 def main():
     ap = argparse.ArgumentParser(description="Scrolling bass notes while a song plays.")
-    ap.add_argument("file", help=".mod, or an audio file to take the bass notes from")
+    ap.add_argument("file", nargs="?", help=".mod, or an audio file to take the bass notes from")
+    ap.add_argument("--song", help="any song (wav/m4a/mp3): separate its bass with Demucs (cached), "
+                                   "follow the bass while the whole song plays")
     ap.add_argument("--channel", type=int, default=3, help=".mod: the bass channel (default 3)")
     ap.add_argument("--bpm", type=float, help="audio: tempo")
     ap.add_argument("--start", type=float, help="audio: time of beat 1")
@@ -52,6 +56,10 @@ def main():
     ap.add_argument("--clean", action="store_true", help="audio: drop glides, fold to one octave")
     ap.add_argument("--device", help="sound output, part of its name (e.g. argon)")
     a = ap.parse_args()
+    if a.song:
+        a.file, a.play, a.clean = bass_stem(a.song), a.song, True
+    elif not a.file:
+        ap.error("give a file, or --song <any song>")
 
     if a.file.lower().endswith(".mod"):
         notes, bar, tracker = bassline.mod_notes(a.file, a.channel)
@@ -76,7 +84,7 @@ def main():
         sys.exit("no bass notes found")
     step = bar / 16
     used = sorted({n[1] for n in notes})
-    audio, sr = sf.read(wav, dtype="float32", always_2d=True)
+    audio, sr = sf.read(as_wav(wav), dtype="float32", always_2d=True)
     if audio.shape[1] == 1:
         audio = np.repeat(audio, 2, axis=1)
 
@@ -152,6 +160,39 @@ def main():
         if old:
             termios.tcsetattr(sys.stdin, termios.TCSADRAIN, old)
         sys.stdout.write(RESET + "\033[?25h\n")
+
+
+def as_wav(path):
+    """WAV and FLAC are read directly; anything else (m4a, mp3, ...) is converted once with ffmpeg
+    into .paula-stems/ next to the file."""
+    if path.lower().endswith((".wav", ".flac")):
+        return path
+    cache = os.path.join(os.path.dirname(os.path.abspath(path)), ".paula-stems")
+    os.makedirs(cache, exist_ok=True)
+    out = os.path.join(cache, os.path.splitext(os.path.basename(path))[0] + ".wav")
+    if not os.path.exists(out):
+        r = subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", path, "-ar", "44100", out],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            sys.exit(f"could not read {path}: install ffmpeg (brew install ffmpeg)\n{r.stderr[-400:]}")
+    return out
+
+
+def bass_stem(song):
+    """The bass of any song, separated by Demucs once and cached in .paula-stems/ next to the song."""
+    song = os.path.abspath(song)
+    base = os.path.splitext(os.path.basename(song))[0]
+    cache = os.path.join(os.path.dirname(song), ".paula-stems")
+    stem = os.path.join(cache, "htdemucs", base, "bass.wav")
+    if os.path.exists(stem):
+        return stem
+    print(f"separating the bass of {os.path.basename(song)} with Demucs (first time only, about 30 s)...", flush=True)
+    cmd = ["uv", "run", "--python", "3.11", "--with", "demucs", "--with", "soundfile", "--with", "torchaudio<2.9",
+           "--with", "torch<2.9", "python", "-m", "demucs", "--two-stems", "bass", "-n", "htdemucs", "-o", cache, song]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0 or not os.path.exists(stem):
+        sys.exit("Demucs failed:\n" + r.stderr[-800:])
+    return stem
 
 
 def device(part):
