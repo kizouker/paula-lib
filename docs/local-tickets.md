@@ -313,3 +313,20 @@ roll with a Python loop over every note for every cell, and it flickers.
 - Rickard says it is smooth enough on his terminal.
 
 Label when it becomes an issue: `enhancement`.
+
+## L-14 See the bass notes while playing along on the Push
+
+**Why:** Rickard: "I want to see the bass notes, so I can play them" while play_along plays the
+song and his Push pads. Running paula-bass next to it played the song twice and out of step.
+
+**What:**
+1. play_along.py writes where it is in the song (seconds) to `play_along.pos` in its folder, about
+   20 times a second, and removes the file when it stops.
+2. `paula-bass --follow play_along.pos`: plays no audio; the roll follows that position, so it is
+   in step with play_along (also after a loop or a pause).
+
+**Done when (draft):**
+- With play_along and `paula-bass --follow` side by side, the note under the playhead is the bass
+  note heard in the song, and the roll restarts with play_along's loop.
+
+Label when it becomes an issue: `enhancement`.

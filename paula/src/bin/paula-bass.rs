@@ -55,20 +55,62 @@ fn run() -> Result<(), String> {
         );
         return Ok(());
     }
+    // --follow FILE: play nothing, follow the song position another player writes there (play_along, L-14)
+    let follow = match args.iter().position(|a| a == "--follow") {
+        Some(i) if i + 1 < args.len() => {
+            let f = args.remove(i + 1);
+            args.remove(i);
+            Some(PathBuf::from(f))
+        }
+        Some(_) => return Err("--follow needs a file, e.g. --follow play_along.pos".into()),
+        None => None,
+    };
     let json = notes_json(&args)?;
     let roll: Roll = serde_json::from_str(&std::fs::read_to_string(&json).map_err(|e| format!("{json:?}: {e}"))?)
         .map_err(|e| format!("{json:?}: {e}"))?;
     if roll.notes.is_empty() {
         return Err("no bass notes found".into());
     }
-    let (audio, rate) = read_wav(Path::new(&roll.wav))?;
 
+    if let Some(file) = follow {
+        let mut last = 0.0;
+        let mut clock = move || {
+            let read = std::fs::read_to_string(&file)
+                .ok()
+                .and_then(|s| s.trim().parse::<f64>().ok());
+            if let Some(t) = read {
+                last = t;
+            }
+            Some((
+                last,
+                if read.is_some() {
+                    "   following play_along"
+                } else {
+                    "   waiting for play_along"
+                },
+            ))
+        };
+        let mut terminal = ratatui::init();
+        let r = ui(&mut terminal, &roll, &mut clock, None);
+        ratatui::restore();
+        return r;
+    }
+
+    let (audio, rate) = read_wav(Path::new(&roll.wav))?;
     let pos = Arc::new(AtomicUsize::new(0));
     let paused = Arc::new(AtomicBool::new(false));
     let (_stream, total, rate) = play(Arc::new(audio), rate, pos.clone(), paused.clone())?;
-
+    let mut clock = || {
+        let p = pos.load(Ordering::Relaxed);
+        let state = if paused.load(Ordering::Relaxed) {
+            "   PAUSED"
+        } else {
+            ""
+        };
+        (p < total).then(|| (p as f64 / rate as f64, state))
+    };
     let mut terminal = ratatui::init();
-    let r = ui(&mut terminal, &roll, rate, total, &pos, &paused);
+    let r = ui(&mut terminal, &roll, &mut clock, Some(&paused));
     ratatui::restore();
     r
 }
@@ -277,10 +319,8 @@ fn build<T: SizedSample + FromSample<f32>>(
 fn ui(
     terminal: &mut ratatui::DefaultTerminal,
     roll: &Roll,
-    rate: u32,
-    total: usize,
-    pos: &AtomicUsize,
-    paused: &AtomicBool,
+    clock: &mut dyn FnMut() -> Option<(f64, &'static str)>,
+    paused: Option<&AtomicBool>,
 ) -> Result<(), String> {
     let mut used: Vec<u8> = roll.notes.iter().map(|n| n.1).collect();
     used.sort_unstable();
@@ -296,11 +336,7 @@ fn ui(
         })
         .collect();
     loop {
-        let p = pos.load(Ordering::Relaxed);
-        if p >= total {
-            return Ok(());
-        }
-        let t = p as f64 / rate as f64;
+        let Some((t, status)) = clock() else { return Ok(()) };
         let now = roll
             .notes
             .iter()
@@ -319,7 +355,11 @@ fn ui(
                         grid[row][(k - left) as usize] = true;
                     }
                 }
-                let state = if paused.load(Ordering::Relaxed) { "  PAUSED" } else { "" };
+                let keys = if paused.is_some() {
+                    "space pause  q quit"
+                } else {
+                    "q quit"
+                };
                 let mut lines = vec![Line::from(vec![
                     Span::styled(
                         format!("  NOW  {:6}", now.map(name).unwrap_or_else(|| "-".into())),
@@ -327,7 +367,7 @@ fn ui(
                     ),
                     Span::styled(
                         format!(
-                            "   bar {:3}  step {:2}   {t:6.1} s   space pause  q quit{state}",
+                            "   bar {:3}  step {:2}   {t:6.1} s   {keys}{status}",
                             k_now.div_euclid(16) + 1,
                             k_now.rem_euclid(16) + 1
                         ),
@@ -374,7 +414,9 @@ fn ui(
                     KeyCode::Char('q') | KeyCode::Esc => return Ok(()),
                     KeyCode::Char('c') if k.modifiers.contains(KeyModifiers::CONTROL) => return Ok(()),
                     KeyCode::Char(' ') => {
-                        paused.fetch_xor(true, Ordering::Relaxed);
+                        if let Some(p) = paused {
+                            p.fetch_xor(true, Ordering::Relaxed);
+                        }
                     }
                     _ => {}
                 }
