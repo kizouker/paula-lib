@@ -57,6 +57,11 @@ pub fn take_device_args(args: &mut Vec<String>) -> Result<bool, String> {
     Ok(false)
 }
 
+/// The output chosen with `set_device` / PAULA_AUDIO_DEVICE, or the default output.
+pub fn chosen_device() -> Result<cpal::Device, String> {
+    device()
+}
+
 fn device() -> Result<cpal::Device, String> {
     let host = cpal::default_host();
     let chosen = CHOSEN.read().unwrap().clone().or_else(|| std::env::var("PAULA_AUDIO_DEVICE").ok());

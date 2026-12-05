@@ -100,6 +100,11 @@ def audio_notes(path, bpm, start):
     if bpm is None:
         tempo, beats = librosa.beat.beat_track(y=y, sr=sr)
         bpm = float(np.atleast_1d(tempo)[0])
+        if bpm <= 0:  # a bass stem can be too smooth for the beat tracker: use the unfiltered file
+            tempo, beats = librosa.beat.beat_track(y=librosa.load(path, sr=22050, mono=True)[0], sr=sr)
+            bpm = float(np.atleast_1d(tempo)[0])
+        if bpm <= 0:
+            sys.exit("could not find the tempo: give --bpm")
         if start is None and len(beats):
             start = float(librosa.frames_to_time(beats[0], sr=sr))
         print(f"tempo estimated: {bpm:.1f} BPM, beat 1 at {start or 0:.2f} s (give --bpm/--start to fix)")

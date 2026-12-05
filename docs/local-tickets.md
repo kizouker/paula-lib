@@ -42,6 +42,9 @@ outputs and play on the one you pick. The default output stays the default.
 Tested 2026-12-05: paula 165 tests (default) and 147 (`--no-default-features`), paula-gui 50,
 paula-mcp 8, all pass; `paula-play --list-devices` shows ARGON ALTO.
 
+Note L-1 (2026-12-05): play_along.py (archive, not in git) also takes `--device argon`; before, it
+always played on the system default output. paula-bass (L-13) takes `--device` too.
+
 Label when it becomes an issue: `enhancement`.
 
 ## L-2 Volume works from the Push 2
@@ -283,5 +286,30 @@ finds them and lays them out on the Push 2.
 - On Multiverso (reference, local) it finds B-flat minor and the progression Bbm - Gb - Ebm - F.
 - On 2 other songs Rickard picks, he says the chords on the Push fit by ear.
 - The JSON is small and readable: key, tempo, chords per bar, top progression.
+
+Label when it becomes an issue: `enhancement`.
+
+## L-13 The bass roll in Rust (paula-bass)
+
+**Why:** Rickard: "it's in python and its slow; better with rust". bass_scroll.py redraws the whole
+roll with a Python loop over every note for every cell, and it flickers.
+
+**What:**
+1. `paula-bass` (new binary in `paula`, needs the `audio` and `tui` features): plays the song with
+   cpal on the chosen output (`--device`, L-1) and draws the roll with ratatui (only changed cells
+   are redrawn, about 60 frames a second).
+2. The note analysis stays in Python (Demucs, pYIN): `tools/bass_scroll.py ... --export notes.json`
+   writes the notes, step, start and note names. paula-bass runs it once; for `--song` the JSON is
+   cached in `.paula-stems/<song>[.<bpm>bpm].bass.json`, so later starts are instant.
+3. Colours: the coming bass notes are dark red (Rickard 2026-12-05), past notes grey, the playhead
+   gold, the note sounding now pink. The same dark red in bass_scroll.py.
+4. Files at any sample rate (e.g. 22050 Hz mono) are resampled to the output's rate; before, such a
+   file played silently.
+5. bassline.py: when the beat tracker finds 0 BPM on a bass stem, it retries on the unfiltered file.
+
+**Done when (draft):**
+- `paula-bass --song multiverso-mono.wav --bpm 80 --device argon` starts at once (cached) and
+  scrolls smoothly. Tested 2026-12-05 on BlackHole: 5.6 s shown after 6 s, Bb1/A1/Gb1/F1 rows.
+- Rickard says it is smooth enough on his terminal.
 
 Label when it becomes an issue: `enhancement`.

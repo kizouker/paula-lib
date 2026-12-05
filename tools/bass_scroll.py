@@ -11,6 +11,7 @@ fixed in the middle (past to the left, coming notes to the right), | = bar line.
 now is shown in large letters. space = pause, q = quit. --device argon plays on that output.
 """
 import argparse
+import json
 import os
 import select
 import subprocess
@@ -30,6 +31,7 @@ import bassline  # noqa: E402  (same folder)
 
 PINK, CYAN, GOLD, DIM, LIGHT, RESET = ("\033[38;5;213m", "\033[38;5;51m", "\033[38;5;227m",
                                        "\033[38;5;240m", "\033[38;5;252m", "\033[0m")
+RED = "\033[38;5;88m"  # dark red: the bass (Rickard 2026-12-05)
 BOLD, INV = "\033[1m", "\033[7m"
 
 
@@ -55,6 +57,7 @@ def main():
     ap.add_argument("--play", help="audio: play this file instead (e.g. the full song while the notes come from its bass stem)")
     ap.add_argument("--clean", action="store_true", help="audio: drop glides, fold to one octave")
     ap.add_argument("--device", help="sound output, part of its name (e.g. argon)")
+    ap.add_argument("--export", help="write the notes as JSON for paula-bass (Rust) and exit")
     a = ap.parse_args()
     if a.song:
         a.file, a.play, a.clean = bass_stem(a.song), a.song, True
@@ -84,6 +87,12 @@ def main():
         sys.exit("no bass notes found")
     step = bar / 16
     used = sorted({n[1] for n in notes})
+    if a.export:  # for paula-bass (the Rust roll, ticket L-13): the notes and the file to play
+        with open(a.export, "w") as f:
+            json.dump({"wav": os.path.abspath(as_wav(wav)), "step": step, "origin": origin,
+                       "notes": [[float(s), int(m), float(n)] for s, m, n in notes],
+                       "names": {str(m): bassline.name(m, tracker) for m in used}}, f)
+        return
     audio, sr = sf.read(as_wav(wav), dtype="float32", always_2d=True)
     if audio.shape[1] == 1:
         audio = np.repeat(audio, 2, axis=1)
@@ -130,7 +139,7 @@ def main():
                 if c == half:
                     row.append((PINK + INV if on else GOLD) + ("█" if on else "┃") + RESET)
                 elif on:
-                    row.append((CYAN if c > half else DIM) + "█" + RESET)
+                    row.append((RED if c > half else DIM) + "█" + RESET)
                 else:
                     row.append(DIM + ch + RESET)
             label = f"{BOLD}{PINK if midi == now else LIGHT}{bassline.name(midi, tracker):>5s}{RESET} "

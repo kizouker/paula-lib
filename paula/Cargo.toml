@@ -24,6 +24,11 @@ name = "paula-tui"
 path = "src/bin/paula-tui.rs"
 required-features = ["audio", "tui"]
 
+[[bin]]
+name = "paula-bass"
+path = "src/bin/paula-bass.rs"
+required-features = ["audio", "tui"]
+
 [features]
 default = ["audio", "tui", "llm"]
 audio = ["dep:cpal"]
