@@ -73,7 +73,11 @@ const USAGE: &str = "usage: paula-play <file.mod> [--wav <out.wav> | --raw] [--e
        paula-play --write-score <text> --base <kit.mod> --out <new.paula.toml> [--from <old.paula.toml>] [--wav <out.wav>]";
 
 fn parse_args() -> Result<Args, String> {
-    let mut it = std::env::args().skip(1);
+    let mut argv: Vec<String> = std::env::args().skip(1).collect();
+    if paula::output::take_device_args(&mut argv)? {
+        std::process::exit(0); // --list-devices printed the outputs
+    }
+    let mut it = argv.into_iter();
     let (mut file, mut mode, mut seconds, mut rate) = (None, Mode::Play, 600.0, 44_100);
     let (mut events, mut spectrum, mut diesel) = (false, false, false);
     let (mut compose, mut base, mut save) = (None, None, None);

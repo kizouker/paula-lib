@@ -6,7 +6,16 @@ use paula_gui::audio::SimulatedAudio;
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    let start = match parse(std::env::args().skip(1)) {
+    let mut argv: Vec<String> = std::env::args().skip(1).collect();
+    match paula::output::take_device_args(&mut argv) {
+        Ok(true) => return ExitCode::SUCCESS, // --list-devices printed the outputs
+        Ok(false) => {}
+        Err(message) => {
+            eprintln!("paula-gui: {message}");
+            return ExitCode::from(2);
+        }
+    }
+    let start = match parse(argv.into_iter()) {
         Ok(start) => start,
         Err(error) => {
             eprintln!("{}", error.message);

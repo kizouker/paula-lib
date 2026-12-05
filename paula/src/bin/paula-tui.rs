@@ -76,7 +76,10 @@ enum Start {
 }
 
 fn load() -> Result<Start, (String, u8)> {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    if paula::output::take_device_args(&mut args).map_err(|e| (e, 2))? {
+        std::process::exit(0); // --list-devices printed the outputs
+    }
     let usage = |m: &str| (format!("{m}\n{USAGE}"), 2);
     let (mut file, mut score, mut base, mut strict) = (None, None, None, false);
     let (mut menu, mut menu_dir) = (false, None);
