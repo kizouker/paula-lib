@@ -194,6 +194,9 @@ def main():
     ap.add_argument("--start", type=float, help="audio: time of beat 1 in seconds")
     ap.add_argument("--png", help="write the piano roll to this file")
     ap.add_argument("--bars", type=int, default=0, help="only the first N bars (0 = all)")
+    ap.add_argument("--clean", action="store_true",
+                    help="audio: drop one-step blips (glides, vibrato) and fold notes into one octave "
+                         "(E1-D#2), so the line itself shows; merges repeats")
     a = ap.parse_args()
 
     if a.file.lower().endswith(".mod"):
@@ -205,6 +208,19 @@ def main():
         src = f"{a.file} (pitch-tracked bass band)"
     if a.bars:
         notes = [n for n in notes if n[0] - origin < a.bars * bar]
+    if a.clean and not tracker:
+        step0 = bar / 16
+        kept = []
+        for t, midi, length in notes:
+            if length < 1.5 * step0:  # one-step blips: glides and vibrato between notes
+                continue
+            midi = 28 + (midi - 28) % 12  # fold into E1 (28) .. D#2 (39)
+            if kept and kept[-1][1] == midi and t - (kept[-1][0] + kept[-1][2]) < 2.5 * step0:
+                kept[-1][2] = t + length - kept[-1][0]  # same note again right after: one long note
+            else:
+                kept.append([t, midi, length])
+        notes = kept
+        src += ", cleaned"
     if not notes:
         sys.exit("no bass notes found")
 
