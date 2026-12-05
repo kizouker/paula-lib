@@ -28,10 +28,12 @@ MAJOR_STEPS, MINOR_STEPS = [0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 8, 10]
 
 
 def name(midi, tracker=False):
-    n = NAMES[midi % 12]
-    if tracker:  # ProTracker style: C-2 = period 428
+    """Note name with flats (Bb, Eb, Gb, Ab, Db), as in B-flat minor; never mixed with sharps.
+    tracker=True: ProTracker octave numbers (C-2 = period 428) and the 3-character form (F-1, Bb1)."""
+    n = FLAT.get(NAMES[midi % 12], NAMES[midi % 12])
+    if tracker:
         return f"{n if len(n) == 2 else n + '-'}{midi // 12 - 3}"
-    return f"{FLAT.get(n, n)}{midi // 12 - 1}"
+    return f"{n}{midi // 12 - 1}"
 
 
 # ---------------------------------------------------------------- .mod

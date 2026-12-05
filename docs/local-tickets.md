@@ -14,6 +14,7 @@ file is removed.
 | L-7 | Sample my Roland piano, note by note | open (recording first) | - |
 | L-8 | An electric piano synth for the main theme on Push 2 (replaces one chime-like pad row) | built, waiting for your ear | play_along (paula-archive, local) |
 | L-9 | The test: take a pop song, change its tempo, play a zouk beat to it (a zouk remix) | later | - |
+| L-10 | See the bass notes scroll by in real time while the song plays (terminal) | built, waiting for your eyes | `feat/audio-output-device` (local) |
 | L-5 | Pair a kick with a bass and sidechain them live (the zouk "pump"), choose the pair in GUI/TUI | engine works; shape + GUI/TUI open | `feat/audio-output-device` (local) |
 
 ## L-1 Choose the audio output device
@@ -211,5 +212,25 @@ zouk tempo and play a zouk beat to it.
 - The reference song stays local only, like Multiverso; only our own beat goes into the repo.
 
 Open question for Rickard: which pop song.
+
+Label when it becomes an issue: `enhancement`.
+
+## L-10 Bass notes scrolling in real time
+
+**Why:** Rickard wants to see, while a song plays, which bass note is sounding right now, and what
+comes next, to learn the line and play along.
+
+**What:** `tools/bass_scroll.py` plays a song and draws a scrolling piano roll in the terminal:
+one row per note that occurs (low at the bottom), one column per 16th step, a fixed playhead in the
+middle with the past to the left and the coming notes to the right, bar lines, and the current note
+in large letters. Notes come from `tools/bassline.py` (exact for `.mod`, tracked for audio).
+Works for a `.mod` (rendered with paula-play first) and for audio files (e.g. a Demucs bass stem
+together with the full song for listening). `--device` picks the output (L-1). `q` quits, space
+pauses.
+
+**Done when (draft):**
+- The playhead and the sound stay in sync within one 16th step over the whole song.
+- The current note shown matches the pattern data of a `.mod` at every bass hit.
+- Redraws without flicker at about 20 frames per second in a normal terminal window.
 
 Label when it becomes an issue: `enhancement`.
