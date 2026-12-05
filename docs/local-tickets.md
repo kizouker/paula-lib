@@ -12,6 +12,7 @@ file is removed.
 | L-4 | Show which bass notes a song plays | `.mod` done; audio experimental (below 90 %) | `feat/audio-output-device` (local) |
 | L-6 | Sample my own breath, to breathe along with the music | open (recording first) | - |
 | L-7 | Sample my Roland piano, note by note | open (recording first) | - |
+| L-8 | An electric piano synth for the main theme on Push 2 (replaces one chime-like pad row) | built, waiting for your ear | play_along (paula-archive, local) |
 | L-5 | Pair a kick with a bass and sidechain them live (the zouk "pump"), choose the pair in GUI/TUI | engine works; shape + GUI/TUI open | `feat/audio-output-device` (local) |
 
 ## L-1 Choose the audio output device
@@ -165,5 +166,24 @@ map it: one sample per 3 semitones so pitch shifting stays small.
 - 8-bit check by ear: the piano keeps its attack at the chosen sample rate.
 
 Open question for Rickard: which Roland model, and does it have line out or USB audio?
+
+Label when it becomes an issue: `enhancement`.
+
+## L-8 Electric piano synth for the main theme
+
+**Why:** the song needs a main theme on an electric piano. On the Push 2 three rows (pads and stabs)
+all sound alike, like chimes; one of them should become a playable synth instead.
+
+**What:** row 1 (the top row, sweep pads) in play_along becomes an FM electric piano in the style
+of the classic DX7 "E.Piano": a sine carrier, a modulator at the same frequency whose brightness
+dies away fast, and a short "tine" overtone (14x) at the attack. One note per pad, the B-flat minor
+scale from Bb3 to Bb4 (Bb C Db Eb F Gb Ab Bb), so a melody can be played. Holding a pad holds the
+note; letting go makes it ring out (like a sustain pedal released).
+
+**Done when (draft):**
+- Row 1 plays the 8 scale notes, in tune within 10 cents (checked from the spectrum).
+- Hold = sustain, release = the note fades out in about 0.3 s.
+- Rickard says by ear that it sounds like an electric piano, not a chime.
+- Later: the same sound as a kit sample (8-bit) for a keys role in a style file.
 
 Label when it becomes an issue: `enhancement`.

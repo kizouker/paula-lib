@@ -244,22 +244,24 @@ def main():
         import matplotlib.pyplot as plt
 
         BG, GRID, CYAN, PINK, LIGHT = "#0b0f1a", "#1c2438", "#00e5ff", "#ff2e97", "#e4e4e7"
-        lo, hi = min(n[1] for n in notes) - 1, max(n[1] for n in notes) + 1
-        fig, ax = plt.subplots(figsize=(16, 5), facecolor=BG)
+        # only the notes that are played get a row, low to high, with thick bars
+        used = sorted({n[1] for n in notes})
+        row = {m: i for i, m in enumerate(used)}
+        fig, ax = plt.subplots(figsize=(16, 1.2 + 0.55 * len(used)), facecolor=BG)
         ax.set_facecolor(BG)
         for t, midi, length in notes:
             col = CYAN if midi % 12 in in_key else PINK
-            ax.add_patch(plt.Rectangle(((t - origin) / bar, midi - 0.4), max(length / bar, 0.02), 0.8, color=col))
+            ax.add_patch(plt.Rectangle(((t - origin) / bar, row[midi] - 0.42), max(length / bar, 0.04), 0.84,
+                                       color=col, ec=BG, lw=0.8))
         end = max((n[0] - origin + n[2]) / bar for n in notes)
         for b in range(int(end) + 2):
-            ax.axvline(b, color=GRID, lw=1)
-        for midi in range(lo, hi + 1):
-            if midi % 12 in in_key:
-                ax.axhspan(midi - 0.5, midi + 0.5, color="#11182a", zorder=0)
+            ax.axvline(b, color=GRID, lw=1, zorder=0)
+        for i in range(len(used)):
+            ax.axhspan(i - 0.5, i + 0.5, color="#11182a" if i % 2 else BG, zorder=0)
         ax.set_xlim(0, end + 0.1)
-        ax.set_ylim(lo - 0.5, hi + 0.5)
-        ax.set_yticks(range(lo, hi + 1))
-        ax.set_yticklabels([name(m, tracker) for m in range(lo, hi + 1)], color=LIGHT, fontsize=9)
+        ax.set_ylim(-0.5, len(used) - 0.5)
+        ax.set_yticks(range(len(used)))
+        ax.set_yticklabels([name(m, tracker) for m in used], color=LIGHT, fontsize=13, fontweight="bold")
         ax.set_xlabel("bar", color=LIGHT)
         ax.tick_params(colors=LIGHT)
         for s in ax.spines.values():
