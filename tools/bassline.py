@@ -217,8 +217,8 @@ def main():
     print("most played: " + ", ".join(f"{k} x{v}" for k, v in count.most_common(8)))
     step = bar / 16
     for t, midi, length in notes:
-        b = int((t - origin) // bar) + 1
-        s = int(round(((t - origin) % bar) / step)) + 1
+        k = int(round((t - origin) / step))  # the 16th step this note starts on, counted from 0
+        b, s = k // 16 + 1, k % 16 + 1
         flag = "" if midi % 12 in in_key else "   <- outside the key"
         print(f"bar {b:3d} step {s:2d}  {name(midi, tracker):5s} {length:5.2f} s{flag}")
 
