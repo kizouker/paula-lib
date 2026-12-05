@@ -13,6 +13,7 @@ file is removed.
 | L-6 | Sample my own breath, to breathe along with the music | open (recording first) | - |
 | L-7 | Sample my Roland piano, note by note | open (recording first) | - |
 | L-8 | An electric piano synth for the main theme on Push 2 (replaces one chime-like pad row) | built, waiting for your ear | play_along (paula-archive, local) |
+| L-9 | The test: take a pop song, change its tempo, play a zouk beat to it (a zouk remix) | later | - |
 | L-5 | Pair a kick with a bass and sidechain them live (the zouk "pump"), choose the pair in GUI/TUI | engine works; shape + GUI/TUI open | `feat/audio-output-device` (local) |
 
 ## L-1 Choose the audio output device
@@ -185,5 +186,30 @@ note; letting go makes it ring out (like a sustain pedal released).
 - Hold = sustain, release = the note fades out in about 0.3 s.
 - Rickard says by ear that it sounds like an electric piano, not a chime.
 - Later: the same sound as a kit sample (8-bit) for a keys role in a style file.
+
+Label when it becomes an issue: `enhancement`.
+
+## L-9 The test: a zouk remix of a pop song
+
+**Why:** Brazilian zouk is mostly danced to remixes of pop and R&B songs. The real test of the flow
+(measure, play the feel, pick sounds, style file) is to take another song, a pop song, bring it to
+zouk tempo and play a zouk beat to it.
+
+**What:**
+1. Measure the pop song with the same analysis as Multiverso: tempo, key, chords, bass notes
+   (`tools/bassline.py` on a Demucs bass stem).
+2. Change the tempo to zouk tempo (about 76-96 BPM) without changing the key: time-stretch, not
+   resample (e.g. Rubber Band or librosa `time_stretch`), so the vocal keeps its pitch.
+3. Play along in play_along with the zouk kit (kick on 1, 7, 9; clap; bass with live sidechain,
+   L-5) in the song's key, using the Scale mode on the Push for that key.
+4. Turn the take into a style file (REQ-008) and render it in paula.
+
+**Done when (draft):**
+- The stretched song keeps its key (checked with the chroma key estimate) and lands within 0.5 BPM
+  of the target tempo.
+- Rickard plays a zouk beat to it on the Push and says it works.
+- The reference song stays local only, like Multiverso; only our own beat goes into the repo.
+
+Open question for Rickard: which pop song.
 
 Label when it becomes an issue: `enhancement`.
