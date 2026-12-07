@@ -429,3 +429,29 @@ both for `ubuntu-22.04` and macOS, and `install.sh` installs them.
 song.mod` plays it with sound, and `--list-devices` shows the machine's outputs.
 
 Label when it becomes an issue: `enhancement`.
+
+## L-21 Circle of fifths: move the whole song to the clicked key
+
+**Why:** Rickard 2026-12-08: clicking a key on the circle of fifths should change the harmony
+of the song (bass, chords) to that key, not only play a chord (L-18 misunderstood this).
+
+**What:**
+1. Click a key: the tonal parts (bass, chord samples) move by the distance from the song's key
+   to the clicked key (-6..+5 semitones, nearest way); drums and the vocal stay as they are.
+   ProTracker's range is C-1..B-3, so a note pushed outside moves an octave.
+2. Minor to minor (inner ring): the recorded chord samples (`newage_bbm`, `rhodes_bbm`) are
+   transposed as they are.
+3. Minor to major (outer ring): the bass changes scale degrees (in B-flat: Db->D, Gb->G,
+   Ab->A), and the chords must become major. Two ways, compared by ear first (experiment):
+   a. spectral: STFT of the chord sample, move only the third's partials (Db, k x 277 Hz) up by
+      2^(1/12), keep Bb and F, resynthesise (offline, at kit build time);
+   b. built: each chord from three single-note tones (the L-18 tone or a pad sample).
+4. The L-18 chord preview is replaced by this.
+
+**Done when (draft):**
+- Experiment: Rickard hears `newage_bbm` original, the spectral B-flat major and the built
+  B-flat major side by side and picks one.
+- Clicking C minor plays zouk-love 2 semitones up with bass and chords, drums unchanged.
+- Clicking B-flat major plays it in major; Rickard says it sounds in tune.
+
+Label when it becomes an issue: `enhancement`.
