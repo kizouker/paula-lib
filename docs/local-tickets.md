@@ -471,6 +471,13 @@ Push 2, so he sees on the pads what comes next and can play it.
    the pad to hit. Colours per role (bass dark red, chords, drums).
 2. Or the Push 2 display (960 x 160 px over USB): a small piano roll like paula-bass.
 3. Source: the tracker rows of a .mod (exact), or the bass roll JSON for any song (L-11).
+4. Rickard's layout idea 2026-12-08: the tracker itself on the pads. 8 columns = 4 channels x
+   2 fields, 8 rows = 8 tracker rows (top row = the row playing now, the 7 below = coming, it
+   scrolls up like the tracker). Pads only show colour, so proposed fields per channel:
+   - left pad: the note, colour = pitch class (12 colours), dark = no new note;
+   - right pad: the sample, colour = the instrument (kick, clap, bass, chord, voice), brightness
+     = volume from `Cxx`.
+   The effect field (third field) only fits on the Push 2 display as text.
 
 **Done when (draft):** with zouk-love playing, the bass notes light the right bass pads in time,
 and Rickard can follow them by hitting the lit pad.
