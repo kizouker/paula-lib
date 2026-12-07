@@ -448,8 +448,12 @@ of the song (bass, chords) to that key, not only play a chord (L-18 misunderstoo
    b. built: each chord from three single-note tones (the L-18 tone or a pad sample).
 4. The L-18 chord preview is replaced by this.
 
+Decision 2026-12-08: Rickard listened to `paula-archive/experiments/chord-major/all-three.wav`
+and picked (b), the built chord ("the last chord sounded quite ok"). Measured: the spectral
+version moved the third (Db 0.88 -> 0.05) but D came out at 0.39, weaker than the other notes.
+
 **Done when (draft):**
-- Experiment: Rickard hears `newage_bbm` original, the spectral B-flat major and the built
+- [x] Experiment: Rickard hears `newage_bbm` original, the spectral B-flat major and the built
   B-flat major side by side and picks one.
 - Clicking C minor plays zouk-love 2 semitones up with bass and chords, drums unchanged.
 - Clicking B-flat major plays it in major; Rickard says it sounds in tune.
