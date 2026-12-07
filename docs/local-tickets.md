@@ -482,4 +482,10 @@ Push 2, so he sees on the pads what comes next and can play it.
 **Done when (draft):** with zouk-love playing, the bass notes light the right bass pads in time,
 and Rickard can follow them by hitting the lit pad.
 
+Note L-22 (2026-12-08): first version built as `paula-push` (feature `push`, crate midir):
+layout 4 below, pads only (no display), own palette slots 64-75 (pitch) and 80-95 (samples),
+which play_along does not use. 3 unit tests (grid, song end, pad numbers). Ran 6 s with the Push
+connected and BlackHole as output: no error, pads off at the end. Not yet seen by Rickard.
+Not done: brightness from volume (`Cxx`), the effect field, the display.
+
 Label when it becomes an issue: `enhancement`.
