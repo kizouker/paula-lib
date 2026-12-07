@@ -406,3 +406,26 @@ B-flat minor layout.
 until a pad is hit, every pad sounds, and `q` saves the taps as usual.
 
 Label when it becomes an issue: `enhancement`.
+
+## L-20 paula-player: play MOD files on Linux (future)
+
+**Why:** Rickard 2026-12-08: he wants a MOD player for Linux, "paula-player", and thinks
+most of it exists already.
+
+**What exists today:** `paula-play` (CLI: plays a .mod to the sound output, `--wav`, `--raw`,
+`--spectrum`, `--diesel`, `--device`) and `paula-tui` (terminal player with tracker view).
+cpal uses ALSA on Linux. The release workflow (`.github/workflows/release.yml`) already builds
+both for `ubuntu-22.04` and macOS, and `install.sh` installs them.
+
+**Open, to decide with Rickard:**
+1. Name and scope: a renamed/aliased `paula-play`, or a new player (playlist, folder of .mod
+   files, next/previous, shuffle).
+2. Linux audio: test on a real Linux box (mx13, hp15 or ak11) with ALSA and PipeWire/Pulse,
+   including `--device` and `--list-devices`.
+3. Packaging: the install script, maybe a `.deb` or a Flatpak, and a desktop entry so .mod
+   files open in the player.
+
+**Done when (draft):** on a fresh Linux machine, one install command, then `paula-player
+song.mod` plays it with sound, and `--list-devices` shows the machine's outputs.
+
+Label when it becomes an issue: `enhancement`.
