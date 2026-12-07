@@ -371,3 +371,38 @@ pads, the pad sounds (kit samples through the engine, or synths), and the roll f
 loop, roll; play on the Push; taps saved) works from the Rust program.
 
 Label when it becomes an issue: `enhancement`.
+
+(L-17 is kept for the stada clean-up: bass.png, tools/__pycache__/, 4 merged local branches.)
+
+## L-18 Circle of fifths: play the chord with a single-note sound
+
+**Why:** Rickard 2026-12-05: in paula-gui with zouk-love, clicking another key on the circle
+of fifths gives "only chimes, in disharmony". The audition took sample 4, which in zouk-love is
+`newage_bbm`, a recorded B-flat minor chord; playing it on three notes stacks three chords.
+
+**What:** the chord audition uses its own single-note sound: a short looped 8-bit triangle wave
+added to the temporary audition module (the song's samples are not changed), one note per
+channel. 32 bytes per cycle, so at period 428 (C-2) it sounds at about 259 Hz, in tune with the
+note names.
+
+**Done when (draft):**
+- A unit test: the audition module's notes all use the synthetic sample, which is looped and is
+  not any of the song's samples.
+- Rickard clicks keys on the circle with zouk-love loaded and hears clean triads.
+
+Label when it becomes an issue: `bug`.
+
+## L-19 Play the Push 2 with our sounds, no song
+
+**Why:** Rickard 2026-12-07: "a mode where I can play on the Push with our sounds without
+hearing any song".
+
+**What:** play_along `--no-song`: no backing track, the pads play as usual, and it runs until
+`q`. The play menu gets a song choice "bara Push-ljuden (ingen låt)". The bass roll and the
+song's harmony are off in this mode (they belong to a song); the Push keeps its default
+B-flat minor layout.
+
+**Done when (draft):** from the menu, choosing the no-song option and pressing 1 gives silence
+until a pad is hit, every pad sounds, and `q` saves the taps as usual.
+
+Label when it becomes an issue: `enhancement`.
