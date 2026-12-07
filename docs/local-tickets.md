@@ -459,3 +459,20 @@ version moved the third (Db 0.88 -> 0.05) but D came out at 0.39, weaker than th
 - Clicking B-flat major plays it in major; Rickard says it sounds in tune.
 
 Label when it becomes an issue: `enhancement`.
+
+## L-22 Scroll the tracker notes onto the Push 2 (future)
+
+**Why:** Rickard 2026-12-08: a feature talked about earlier: the song's notes scroll across the
+Push 2, so he sees on the pads what comes next and can play it.
+
+**What (to decide with Rickard):**
+1. Pads (8 x 8 LEDs over MIDI): each column is a step, the notes move one column left per
+   16th; the column at the left edge is "now". Rows = the pad layout's notes, so the lit pad is
+   the pad to hit. Colours per role (bass dark red, chords, drums).
+2. Or the Push 2 display (960 x 160 px over USB): a small piano roll like paula-bass.
+3. Source: the tracker rows of a .mod (exact), or the bass roll JSON for any song (L-11).
+
+**Done when (draft):** with zouk-love playing, the bass notes light the right bass pads in time,
+and Rickard can follow them by hitting the lit pad.
+
+Label when it becomes an issue: `enhancement`.
