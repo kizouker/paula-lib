@@ -31,3 +31,6 @@ pt_pal_editor/vs2019_project/pt_pal_editor/x64/*
 # local editor settings and scratch files
 .vscode/
 scratch/
+
+# bass stems made by tools/bass_scroll.py --song (local only)
+.paula-stems/
