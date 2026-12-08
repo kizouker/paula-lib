@@ -489,3 +489,20 @@ connected and BlackHole as output: no error, pads off at the end. Not yet seen b
 Not done: brightness from volume (`Cxx`), the effect field, the display.
 
 Label when it becomes an issue: `enhancement`.
+
+## L-23 Pong on the Push 2, played from the phone (idea)
+
+**Why:** Rickard 2026-12-08: play Pong with the phone as the paddle control, the Push 2 pads as
+the board where the ball bounces. Worry: too much lag?
+
+**Lag estimate:** phone -> Mac over Wi-Fi (WebSocket on 127.0.0.1-bound server behind the local
+network, or Bluetooth) about 10-40 ms; Mac -> Push 2 pad over USB MIDI about 1-2 ms. On an 8 x 8
+board the ball moves one pad every ~100-150 ms, so 40 ms of lag is under one move: playable.
+
+**What (draft):** `paula-pong`: a small web page on the phone (two buttons or tilt) sends the
+paddle position; the Mac runs the game loop and lights the pads (ball, two paddles); optional
+blip sounds through paula's engine.
+
+**Done when (draft):** Rickard plays a round on the Push from his phone and does not feel lag.
+
+Label when it becomes an issue: `enhancement`.
