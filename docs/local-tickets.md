@@ -506,3 +506,30 @@ blip sounds through paula's engine.
 **Done when (draft):** Rickard plays a round on the Push from his phone and does not feel lag.
 
 Label when it becomes an issue: `enhancement`.
+
+## L-24 Release the tools as one suite (names to decide)
+
+**Why:** Rickard 2026-12-08: release the programs as a suite, e.g. "paula_push_player",
+"paula_cli_player", "push_pong"; the names are open.
+
+**Today's programs:** paula-play (CLI player), paula-tui (terminal player), paula-gui (studio),
+paula-bass (bass roll), paula-push (tracker on the Push 2 pads), paula-lint, paula-mcp; later
+paula-pong (L-23) and the Linux player (L-20).
+
+**Name proposal (draft, one prefix, verb or device after it):**
+| today | proposal |
+|---|---|
+| paula-play | paula-play (CLI player) |
+| paula-tui | paula-tracker |
+| paula-gui | paula-studio |
+| paula-bass | paula-bassroll |
+| paula-push | paula-push-player |
+| (L-23) | paula-push-pong |
+
+**What:** one release with all binaries (the release workflow already packs paula-play and
+paula-tui for Linux and macOS), one install script, one README table "the paula suite".
+
+**Done when (draft):** Rickard has picked the names; one install command on macOS and Linux
+installs the whole suite.
+
+Label when it becomes an issue: `enhancement`.
