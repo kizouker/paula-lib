@@ -1,95 +1,88 @@
-# App portfolio: design and recommendation
+# App portfolio: design
 
-Status: DRAFT (2026-12-26). Follows `requirements.md` (RP-001 to RP-004). Facts were read from the
-repositories on 2026-12-26.
+Status: AGREED by Rickard 2026-12-26. Follows `requirements.md` (RP-001 to RP-006). Facts were read from
+the repositories on 2026-12-26.
 
-## What exists today
-
-| Part | Where | What it does |
-|---|---|---|
-| paula engine (`paula` crate, C engine inside) | paula-lib | plays and edits ProTracker modules |
-| `paula-play`, `paula-tui`, `paula-gui` | paula-lib | three front ends to the same engine |
-| `paula-lint`, `paula-mcp` | paula-lib | check style files; let an agent drive paula |
-| `paula-bass` + `tools/bass_scroll.py`, `bassline.py` | PR #112 (not on main) | bass roll that scrolls while a song plays |
-| `tools/harmony.py` | PR #112 | key and chords of any song |
-| `paula-push` | PR #112 | the tracker of a module on the Push 2 pads |
-| `play_along.py`, `play_menu.py`, `roll.py`, `push2_check.py` | paula-archive (not in git) | play along on the Push 2, menu, roll |
-| `tapbeat-core`, `-audio`, `-input`, `-gui` | tapbeat | rhythm modelling by tapping |
-| `tapbeat-learn` (planned, T11 to T13) | not started | learn a rhythm from a song |
-
-## What Rickard actually does (the jobs)
-
-1. **Make Amiga music** with the module engine, the players, and the agent that writes patterns.
-2. **Model a rhythm** by tapping it (keyboard, MIDI, Push 2), keep it as a template, learn one from a song.
-3. **Play along with a song** on the Push 2: see the bass and the chords coming, play them on the pads
-   (he said the roll and the playing must be one program, so they sync).
-4. Later, for fun: Pong on the Push from a phone (L-23). Not an app yet.
-
-## Proposed portfolio: three apps, two repositories today
+## The portfolio
 
 | App | Job | Parts | Repository |
 |---|---|---|---|
-| **paula** | 1 | engine, `paula-play/tui/gui/lint/mcp` | `paula-lib` (stays) |
-| **tapbeat** | 2 | core, audio, input, gui, and `learn/` (Python analysis, T11 to T13) | `tapbeat` (exists) |
-| **play-along** (name open) | 3 | `paula-bass`, `bass_scroll.py`, `bassline.py`, `harmony.py`, `paula-push`, and later the play menu rewritten in Rust (L-16) | new repository |
+| **paula** | make Amiga music | engine (`paula` crate), `paula-play`, `paula-tui`, `paula-gui`, `paula-lint`, `paula-mcp`, `paula-push` | `paula-lib` (stays) |
+| **tapbeat** | model a rhythm; play along with a song to learn it | core, audio, input, gui; play along with a song (TB-014); bass roll (TB-015); `learn/` with the Python analysis | `tapbeat` (exists, hidden) |
 
-Why this and not one repository per command:
+| Library | Used by | Repository |
+|---|---|---|
+| `push2` | tapbeat, paula | new, visible to everyone (RP-002 criterion 4) |
+| `audio-io` | tapbeat, paula | new, visible to everyone (RP-002 criterion 4) |
 
-- `paula-bass`, `bass_scroll.py`, `harmony.py` and `paula-push` serve one job, and Rickard wants them in
-  one program. Seven small repositories would split exactly what must stay together. The separate
-  `paula-bass` binary was a step on the way to one program (the play menu, L-15 and L-16), not an app.
-- `tapbeat-learn` stays inside `tapbeat` as `learn/`: same job, same templates, one release. It was
-  planned as its own repository only because it is Python. By RP-002 that is not a reason.
-- `paula-lint` and `paula-mcp` are front ends of paula, with the same engine and the same releases.
-- Play-along gets its own repository because it is a different job (criterion 1), it needs a Push 2 and
-  MIDI (the engine does not), and it should be able to change quickly. It depends on `paula-lib` for the
-  engine and the output.
+No third app. Pong on the Push from a phone (L-23) is an idea, not part of this.
 
-Not proposed: a repository per binary; renaming `paula-lib`; publishing to crates.io (the crate has
-`publish = false` and bundles the C engine under a mixed licence).
+## Where each existing part goes
 
-## Duplicated code today (RP-003)
-
-| Code | Copy 1 | Copy 2 | Decision proposed |
+| Part | Today | Goes to | How |
 |---|---|---|---|
-| Push 2 pad grid, user mode, palette (sysex), role colours | `paula-lib/paula/src/bin/paula-push.rs` | `tapbeat/crates/tapbeat-input/src/push.rs` | A small library `push2` (pad grid, user mode, palette, lights) used by both, **once the play-along repository exists**. Two apps already need it and it has been written twice. |
-| Choosing an output device by part of its name, latency | `paula-lib/paula/src/output.rs` | `tapbeat/crates/tapbeat-audio/src/output.rs` | Leave as it is. It is about 100 lines, the two have different needs (the engine pulls frames; tapbeat mixes), and a shared library would tie two release cycles for little. Revisit if a third app needs it. |
-| WAV reading | `paula-bass.rs` | `tapbeat-audio/src/kit.rs` | Leave. Small, and the two differ (stereo buffer vs mono kit sounds). |
+| `paula-bass` (bass roll) | paula-lib, PR #112 | tapbeat, as a view in the app | rewritten as a view in `tapbeat-gui` on the app's clock; the note JSON stays the interface to the analysis |
+| `tools/bass_scroll.py`, `bassline.py`, `harmony.py` | paula-lib, PR #112 | `tapbeat/learn/` | moved with history |
+| `paula-push` (a module's tracker on the pads) | paula-lib, PR #112 | stays in paula | uses `push2` |
+| `play_along.py`, `play_menu.py`, `roll.py`, ... | archive, outside git | stay | retired when tapbeat covers them (RP-006) |
+| docs/local-tickets.md (L-1 to L-24) | paula-lib, PR #112 | stays; the entries for the bass roll, harmony and play-along point to the tapbeat issues | one-line pointers, no copy |
 
-## How a moved part reaches paula (if the portfolio is agreed)
+## Libraries: what is in them
 
-Play-along needs the engine (`paula::Engine`, `paula::output`, `paula::modfile`) from `paula-lib`.
-Options:
+Today the same code exists twice:
+
+| Code | Copy 1 | Copy 2 |
+|---|---|---|
+| Push 2 pad grid, user mode, palette, lights | `paula/src/bin/paula-push.rs` | `tapbeat-input/src/push.rs` and `midi.rs` (the pad grid) |
+| Output choice, latency, wireless warning | `paula/src/output.rs` (also used by `paula-bass`) | `tapbeat-audio/src/output.rs` |
+| WAV reading and resampling | `paula-bass.rs` | `tapbeat-audio/src/kit.rs` |
+
+**`push2`**: `note_of_pad`, `pad_of_note`; the sysex builders (user mode, palette entry with the 7+1 bit
+split, reapply palette), checked against Ableton's manual example; `PadLights::diff` (only changed pads
+are sent); `PushOut` (opens the user port, enters user mode, back to live mode when dropped); port
+choice. The app decides which colour a pad has, the library only sends it.
+
+**`audio-io`**: `list_devices`, `pick` (part of a name, any case, an error that lists the outputs),
+`Output::open(name, fill)` with the stream-reported latency and `is_wireless`, `parse_wav` (own reader:
+VCSL files have a 20-byte fmt chunk that `hound` refuses), `resample`. paula keeps what is engine
+specific in `paula::output` (`start(engine)`, the `--device` command line option, the
+`PAULA_AUDIO_DEVICE` variable) and uses `audio-io` for the rest.
+
+The libraries do not depend on paula, tapbeat or each other.
+
+## How apps depend on a library
+
+A git dependency pinned to a tag, for example
+`push2 = { git = "https://github.com/kizouker/push2", tag = "v0.1.0" }`.
 
 | Option | For | Against |
 |---|---|---|
-| **A. git dependency pinned to a tag** (recommended) | works from a fresh clone; no sibling folder; the pin moves on purpose | `paula-lib`'s `build.rs` compiles the C engine and needs the SDL2 headers, so the CI of the new repository installs SDL2, as paula-lib's CI does |
-| B. path dependency (`../paula-lib`) | simplest while developing | breaks on a fresh clone |
-| C. copy the engine in | no dependency | the copies drift apart |
-| D. publish to crates.io | the usual way | `publish = false`; the C engine and the mixed licence make it a project of its own |
+| **git dependency on a tag** (chosen) | works from a fresh clone; the pin moves on purpose | the repository must be visible to anyone who builds (so the libraries are visible to everyone) |
+| path dependency to a sibling folder | easiest while developing | breaks on a fresh clone |
+| copy the code in | no dependency | the copies drift apart: this is the situation now |
+| crates.io | the usual way | a project of its own; paula's crate has `publish = false` and a mixed licence |
 
-## Order of work (after the decision)
+paula's build compiles the C engine and needs the SDL2 headers; only paula needs that, because the
+libraries do not depend on it.
 
-1. Merge PR #112 (it holds `paula-bass`, `paula-push`, the tools and the tickets L-1 to L-24). Today
-   none of those files is on `main`.
-2. Tag `paula-lib` (for example `v0.1.0`) and check that a tiny test crate can depend on it from a
-   fresh clone.
-3. Create the play-along repository. Move the parts with their history (for example with
-   `git filter-repo --path ...`) and their tickets (the L-numbers for bass roll, harmony, play-along
-   and Push pads). CI on macOS and Linux.
-4. Remove the moved parts from `paula-lib` in one pull request, with the README and the ticket file
-   updated, only after step 3 is green and Rickard says yes.
-5. Extract `push2` when both apps are on `main` and the duplicated Push 2 code can be replaced by it.
+## Order of work
 
-`tasks.md` is written after Rickard has decided the open points below.
+1. Merge PR #112 (Rickard's yes).
+2. `push2` and `audio-io`: create the repositories, move the code and its tests from the copies, CI,
+   tag `v0.1.0`.
+3. tapbeat uses both (delete its copies). paula uses both (delete its copies; `paula-push` is a thin
+   program on `push2`). Both apps' tests pass unchanged.
+4. tapbeat: play along with a song (TB-014), then the bass roll (TB-015), then `learn/` (moved with
+   history).
+5. `paula-lib`: remove the moved parts (`paula-bass`, `tools/`), update README and tickets, in one pull
+   request, after Rickard's yes.
+6. Retire the archive Python when the checklist (RP-006) is complete.
 
-## Decisions (for Rickard)
+## Risks
 
-1. Is the portfolio right: **three apps** (paula, tapbeat, play-along)? Or should anything else be
-   its own app (for example Pong, later)?
-2. The name of the play-along app and repository. Suggestions: `playalong`, `push-play`, `bassroll`.
-3. Visible to everyone, or only to Rickard, for the new repository? (`paula-lib` is visible to
-   everyone; `tapbeat` is only visible to Rickard.)
-4. `harmony.py`: with play-along (proposed, it feeds the pads and the roll), or somewhere else?
-5. `play_along.py`, `play_menu.py`, `roll.py` live in the archive, outside git. Move them into the
-   play-along repository as they are (Python) until the Rust version exists (L-16)? This is proposed.
+- Tapping against a song is timing-critical. The song and the taps must read one audio clock, and the
+  output latency must be subtracted (tapbeat already does this for the click). Bluetooth gives 150 to
+  250 ms and is warned about.
+- A library tag that is moved or deleted breaks every app that pins it. Tags are never moved.
+- `audio-io` and `push2` are small. If either turns out to change together with one app all the time,
+  fold it back into that app (RP-002 decides).
